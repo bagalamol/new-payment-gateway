@@ -42,7 +42,7 @@ public record PostPaymentRequest(
   @AssertTrue(message = "card expiry date must be in the future")
   public boolean isExpiryDateInFuture() {
     if (expiryMonth == null || expiryYear == null || expiryMonth < 1 || expiryMonth > 12) {
-      return true; // reported by the field level checks
+      return true;
     }
     return YearMonth.of(expiryYear, expiryMonth).isAfter(YearMonth.now());
   }
