@@ -143,12 +143,3 @@ A few things go slightly beyond the requirements table but are kept because the 
 - `BankClientTest`: uses `MockRestServiceServer` to check the exact request sent to the bank
   (`expiry_date` formatted as `MM/yyyy`) and that a `503` is turned into `BankUnavailableException`.
 - Verified manually end-to-end against the Mountebank simulator using `docker compose`.
-
-## What I'd do next (out of scope here)
-
-- Idempotency key on `POST /payments` so merchants can safely retry after a `502`/timeout.
-- Real persistence, merchant authentication, and storing the bank authorization code.
-- Correlation ids in logs, tracing, and business metrics (authorized/declined/rejected counts).
-- Retries/circuit breaker around the bank call.
-- CI pipeline (build + tests on every PR), a Dockerfile for the gateway, and health/metrics
-  endpoints (Spring Boot Actuator) for running it in production.
