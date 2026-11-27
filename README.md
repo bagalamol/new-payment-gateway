@@ -140,6 +140,7 @@ A few things go slightly beyond the requirements table but are kept because the 
 - `PaymentGatewayControllerTest`: full Spring context with MockMvc and a mocked `BankClient`.
   Covers authorized, declined, rejected (each validation rule), expired card, bank unavailable,
   and retrieving existing/unknown payments.
+
 - `BankClientTest`: uses `MockRestServiceServer` to check the exact request sent to the bank
   (`expiry_date` formatted as `MM/yyyy`) and that a `503` is turned into `BankUnavailableException`.
 - Verified manually end-to-end against the Mountebank simulator using `docker compose`.
