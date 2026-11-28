@@ -25,7 +25,7 @@ import org.springframework.test.web.client.MockRestServiceServer;
 class BankClientTest {
 
   private static final PostPaymentRequest REQUEST =
-      new PostPaymentRequest("2222405343248877", 4, 2030, "GBP", 100, "123");
+      new PostPaymentRequest("2222405343248877", 4, 2030, "GBP", 2500, "123");
 
   @Autowired
   private BankClient bankClient;
@@ -41,17 +41,17 @@ class BankClientTest {
               "card_number": "2222405343248877",
               "expiry_date": "04/2030",
               "currency": "GBP",
-              "amount": 100,
+              "amount": 2500,
               "cvv": "123"
             }
             """, true))
-        .andRespond(withSuccess("{\"authorized\":true,\"authorization_code\":\"abc\"}",
+        .andRespond(withSuccess("{\"authorized\":true,\"authorization_code\":\"auth-7f3c2a\"}",
             MediaType.APPLICATION_JSON));
 
     BankPaymentResponse response = bankClient.authorize(REQUEST);
 
     assertThat(response.authorized()).isTrue();
-    assertThat(response.authorizationCode()).isEqualTo("abc");
+    assertThat(response.authorizationCode()).isEqualTo("auth-7f3c2a");
   }
 
   @Test

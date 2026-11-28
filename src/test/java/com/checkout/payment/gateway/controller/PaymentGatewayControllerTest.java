@@ -44,18 +44,18 @@ class PaymentGatewayControllerTest {
   @Test
   void whenPaymentWithIdExistThenCorrectPaymentIsReturned() throws Exception {
     PaymentResponse payment = new PaymentResponse(UUID.randomUUID(), PaymentStatus.AUTHORIZED,
-        "4321", 12, NEXT_YEAR, "USD", 10);
+        "9876", 7, NEXT_YEAR, "EUR", 1500);
     paymentsRepository.add(payment);
 
     mvc.perform(get("/payments/" + payment.id()))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.id").value(payment.id().toString()))
         .andExpect(jsonPath("$.status").value("Authorized"))
-        .andExpect(jsonPath("$.card_number_last_four").value("4321"))
-        .andExpect(jsonPath("$.expiry_month").value(12))
+        .andExpect(jsonPath("$.card_number_last_four").value("9876"))
+        .andExpect(jsonPath("$.expiry_month").value(7))
         .andExpect(jsonPath("$.expiry_year").value(NEXT_YEAR))
-        .andExpect(jsonPath("$.currency").value("USD"))
-        .andExpect(jsonPath("$.amount").value(10));
+        .andExpect(jsonPath("$.currency").value("EUR"))
+        .andExpect(jsonPath("$.amount").value(1500));
   }
 
   @Test
@@ -67,11 +67,11 @@ class PaymentGatewayControllerTest {
 
   @Test
   void whenBankAuthorizesThenPaymentIsAuthorizedAndCanBeRetrieved() throws Exception {
-    when(bankClient.authorize(any())).thenReturn(new BankPaymentResponse(true, "auth-code"));
+    when(bankClient.authorize(any())).thenReturn(new BankPaymentResponse(true, "auth-91b2e4"));
 
     String body = mvc.perform(post("/payments")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(paymentJson("2222405343248877", 4, NEXT_YEAR, "GBP", 100, "123")))
+            .content(paymentJson("2222405343248877", 9, NEXT_YEAR, "GBP", 4999, "321")))
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.status").value("Authorized"))
         .andExpect(jsonPath("$.card_number_last_four").value("8877"))
@@ -83,7 +83,7 @@ class PaymentGatewayControllerTest {
     mvc.perform(get("/payments/" + id))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.status").value("Authorized"))
-        .andExpect(jsonPath("$.amount").value(100));
+        .andExpect(jsonPath("$.amount").value(4999));
   }
 
   @Test
@@ -92,7 +92,7 @@ class PaymentGatewayControllerTest {
 
     mvc.perform(post("/payments")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(paymentJson("2222405343248112", 1, NEXT_YEAR, "USD", 60000, "456")))
+            .content(paymentJson("2222405343248112", 1, NEXT_YEAR, "USD", 75000, "789")))
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.status").value("Declined"))
         .andExpect(jsonPath("$.card_number_last_four").value("8112"));
@@ -103,18 +103,18 @@ class PaymentGatewayControllerTest {
       "{}",
       "not json",
       // card number too short, too long, not numeric
-      "{\"card_number\":\"1234567890123\",\"expiry_month\":4,\"expiry_year\":2099,\"currency\":\"GBP\",\"amount\":100,\"cvv\":\"123\"}",
-      "{\"card_number\":\"12345678901234567890\",\"expiry_month\":4,\"expiry_year\":2099,\"currency\":\"GBP\",\"amount\":100,\"cvv\":\"123\"}",
-      "{\"card_number\":\"2222405343abcd77\",\"expiry_month\":4,\"expiry_year\":2099,\"currency\":\"GBP\",\"amount\":100,\"cvv\":\"123\"}",
+      "{\"card_number\":\"1234567890123\",\"expiry_month\":4,\"expiry_year\":2098,\"currency\":\"GBP\",\"amount\":100,\"cvv\":\"123\"}",
+      "{\"card_number\":\"12345678901234567890\",\"expiry_month\":4,\"expiry_year\":2098,\"currency\":\"GBP\",\"amount\":100,\"cvv\":\"123\"}",
+      "{\"card_number\":\"2222405343abcd77\",\"expiry_month\":4,\"expiry_year\":2098,\"currency\":\"GBP\",\"amount\":100,\"cvv\":\"123\"}",
       // invalid expiry month
-      "{\"card_number\":\"2222405343248877\",\"expiry_month\":13,\"expiry_year\":2099,\"currency\":\"GBP\",\"amount\":100,\"cvv\":\"123\"}",
+      "{\"card_number\":\"2222405343248877\",\"expiry_month\":13,\"expiry_year\":2098,\"currency\":\"GBP\",\"amount\":100,\"cvv\":\"123\"}",
       // unsupported currency
-      "{\"card_number\":\"2222405343248877\",\"expiry_month\":4,\"expiry_year\":2099,\"currency\":\"JPY\",\"amount\":100,\"cvv\":\"123\"}",
+      "{\"card_number\":\"2222405343248877\",\"expiry_month\":4,\"expiry_year\":2098,\"currency\":\"CHF\",\"amount\":100,\"cvv\":\"123\"}",
       // amount not an integer
-      "{\"card_number\":\"2222405343248877\",\"expiry_month\":4,\"expiry_year\":2099,\"currency\":\"GBP\",\"amount\":10.5,\"cvv\":\"123\"}",
+      "{\"card_number\":\"2222405343248877\",\"expiry_month\":4,\"expiry_year\":2098,\"currency\":\"GBP\",\"amount\":10.5,\"cvv\":\"123\"}",
       // cvv too short, not numeric
-      "{\"card_number\":\"2222405343248877\",\"expiry_month\":4,\"expiry_year\":2099,\"currency\":\"GBP\",\"amount\":100,\"cvv\":\"12\"}",
-      "{\"card_number\":\"2222405343248877\",\"expiry_month\":4,\"expiry_year\":2099,\"currency\":\"GBP\",\"amount\":100,\"cvv\":\"12a\"}"
+      "{\"card_number\":\"2222405343248877\",\"expiry_month\":4,\"expiry_year\":2098,\"currency\":\"GBP\",\"amount\":100,\"cvv\":\"12\"}",
+      "{\"card_number\":\"2222405343248877\",\"expiry_month\":4,\"expiry_year\":2098,\"currency\":\"GBP\",\"amount\":100,\"cvv\":\"12a\"}"
   })
   void whenRequestIsInvalidThenPaymentIsRejectedWithoutCallingBank(String json) throws Exception {
     mvc.perform(post("/payments").contentType(MediaType.APPLICATION_JSON).content(json))
@@ -147,7 +147,7 @@ class PaymentGatewayControllerTest {
 
     mvc.perform(post("/payments")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(paymentJson("2222405343248870", 4, NEXT_YEAR, "GBP", 100, "123")))
+            .content(paymentJson("2222405343248870", 6, NEXT_YEAR, "EUR", 250, "654")))
         .andExpect(status().isBadGateway())
         .andExpect(jsonPath("$.message").value("Acquiring bank unavailable, please retry"));
   }
